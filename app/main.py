@@ -95,8 +95,12 @@ async def logging_middleware(request: Request, call_next):
     response.headers["X-Request-ID"] = request_id
     return response
 
-# Routes
+# Include routers
 app.include_router(transactions.router, prefix="/api/v1", tags=["transactions"])
+
+# Import and include auth router
+from app.routers import auth
+app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
 
 # Metrics
 metrics_app = make_asgi_app()

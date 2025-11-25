@@ -16,8 +16,10 @@ class Settings(BaseSettings):
     # Redis
     REDIS_HOST: str = "localhost"
     REDIS_PORT: int = 6379
-    REDIS_PASSWORD: Optional[str] = None
-    REDIS_SSL: bool = False
+    REDIS_DB: int = 0
+    
+    # JWT settings
+    SECRET_KEY: str = "your-secret-key-change-in-production-use-openssl-rand-hex-32"
     
     @property
     def DATABASE_URL(self) -> str:
