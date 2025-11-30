@@ -85,3 +85,8 @@ logs/
 # Temporary files
 tmp/
 temp/
+
+# Local Dev
+test.db
+coverage.xml
+reproduce_bcrypt.py

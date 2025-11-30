@@ -3,12 +3,21 @@ kind: Service
 metadata:
   name: backend
   namespace: expense
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8000"
+    prometheus.io/path: "/metrics"
 spec:
   selector:
     component: backend
     project: expense
     tier: app
   ports:
-  - protocol: TCP
-    port: 8080 #service-port
-    targetPort: 8080 #target-port
+  - name: http
+    protocol: TCP
+    port: 8080
+    targetPort: 8000
+  - name: metrics
+    protocol: TCP
+    port: 8000
+    targetPort: 8000

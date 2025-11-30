@@ -22,8 +22,16 @@ module "bastion" {
   public_subnet_ids   = module.vpc.public_subnet_ids
   instance_type       = var.instance_type
   key_name            = var.key_name
-  allowed_cidr_blocks = ["0.0.0.0/0"] # Restrict this in real usage
+  allowed_cidr_blocks = [] # No SSH access - use SSM Session Manager instead
   environment         = var.environment
+}
+
+# Generate secure random password for RDS
+resource "random_password" "db_password" {
+  length  = 32
+  special = true
+  # Avoid characters that might cause issues in connection strings
+  override_special = "!#$%&*()-_=+[]{}<>:?"
 }
 
 module "rds" {
@@ -35,7 +43,7 @@ module "rds" {
   allocated_storage   = 20
   database_name       = "expense_tracker"
   master_username     = "admin"
-  master_password     = "change-me-in-secrets" # Should be passed via secrets
+  master_password     = random_password.db_password.result
   multi_az            = var.multi_az
   environment         = var.environment
   security_group_ids  = [module.security_groups.rds_sg_id]

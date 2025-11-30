@@ -8,6 +8,7 @@ from sqlalchemy.orm import sessionmaker
 from app.main import app
 from app.database import Base, get_db
 from app.config import settings
+from app.models.user import User
 
 # Test database URL
 TEST_DATABASE_URL = "sqlite+aiosqlite:///./test.db"
@@ -55,9 +56,17 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
     
     app.dependency_overrides[get_db] = override_get_db
     
-    async with AsyncClient(app=app, base_url="http://test") as test_client:
+    # Disable rate limiting
+    app.state.limiter.enabled = False
+    from app.routers.auth import limiter as auth_limiter
+    auth_limiter.enabled = False
+    
+    from httpx import ASGITransport
+    
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as test_client:
         yield test_client
     
+    app.state.limiter.enabled = True
     app.dependency_overrides.clear()
 
 

@@ -7,10 +7,10 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     
     # Database
-    DB_HOST: str = "localhost"
+    DB_HOST: str = "db"
     DB_PORT: int = 3306
-    DB_USER: str = "admin"
-    DB_PASSWORD: str = "change-me-in-secrets"
+    DB_USER: str = "expense_user"
+    DB_PASSWORD: str = "expense_password"
     DB_NAME: str = "expense_tracker"
     
     # Redis
@@ -27,9 +27,7 @@ class Settings(BaseSettings):
 
     @property
     def REDIS_URL(self) -> str:
-        schema = "rediss" if self.REDIS_SSL else "redis"
-        auth = f":{self.REDIS_PASSWORD}@" if self.REDIS_PASSWORD else ""
-        return f"{schema}://{auth}{self.REDIS_HOST}:{self.REDIS_PORT}"
+        return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
 
     class Config:
         env_file = ".env"

@@ -17,7 +17,7 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# User data script to install required tools
+# User data script to install required tools and SSM agent
 locals {
   user_data = <<-EOF
     #!/bin/bash
@@ -33,6 +33,11 @@ locals {
     ./aws/install
     rm -rf aws awscliv2.zip
     
+    # Install SSM Agent for Session Manager
+    snap install amazon-ssm-agent --classic
+    systemctl enable snap.amazon-ssm-agent.amazon-ssm-agent.service
+    systemctl start snap.amazon-ssm-agent.amazon-ssm-agent.service
+    
     # Install kubectl
     curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
     install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
@@ -47,9 +52,58 @@ locals {
     # Clean up
     apt-get clean
     
-    echo "Bastion host setup complete" > /var/log/bastion-setup.log
+    echo "Bastion host setup complete with SSM Agent" > /var/log/bastion-setup.log
   EOF
 }
+
+# IAM role for SSM Session Manager
+resource "aws_iam_role" "bastion_ssm" {
+  name = "${var.project_name}-${var.environment}-bastion-ssm-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+      }
+    ]
+  })
+
+  tags = merge(
+    var.tags,
+    {
+      Name        = "${var.project_name}-${var.environment}-bastion-ssm-role"
+      Environment = var.environment
+      ManagedBy   = "Terraform"
+    }
+  )
+}
+
+# Attach AWS managed policy for SSM
+resource "aws_iam_role_policy_attachment" "bastion_ssm" {
+  role       = aws_iam_role.bastion_ssm.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+# IAM instance profile
+resource "aws_iam_instance_profile" "bastion" {
+  name = "${var.project_name}-${var.environment}-bastion-profile"
+  role = aws_iam_role.bastion_ssm.name
+
+  tags = merge(
+    var.tags,
+    {
+      Name        = "${var.project_name}-${var.environment}-bastion-profile"
+      Environment = var.environment
+      ManagedBy   = "Terraform"
+    }
+  )
+}
+
 
 # Bastion EC2 Instance
 resource "aws_instance" "bastion" {
@@ -81,8 +135,8 @@ resource "aws_instance" "bastion" {
     )
   }
 
-  # IAM instance profile for AWS access
-  iam_instance_profile = var.iam_instance_profile
+  # IAM instance profile for SSM Session Manager
+  iam_instance_profile = aws_iam_instance_profile.bastion.name
 
   # Enable termination protection for production
   disable_api_termination = var.enable_termination_protection
