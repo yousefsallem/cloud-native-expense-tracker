@@ -331,7 +331,5 @@ See [API Documentation](docs/API.md) for detailed specifications.
 
 For issues, questions, or contributions, please open an issue in the GitHub repository.
 
-## License
 
-[Specify your license here]
 # cloud-native-expense-tracker
