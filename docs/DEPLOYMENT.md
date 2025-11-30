@@ -64,6 +64,19 @@ docker tag expense-tracker:latest <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/e
 docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/expense-tracker-app:latest
 ```
 
+### Build Frontend Image
+```bash
+cd frontend
+docker build -t expense-frontend .
+```
+
+### Push Frontend to ECR
+```bash
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com
+docker tag expense-frontend:latest <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/expense-tracker-frontend:latest
+docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/expense-tracker-frontend:latest
+```
+
 ### Deploy with Helm
 ```bash
 helm upgrade --install expense-tracker ./helm \

@@ -48,6 +48,28 @@ Check for resource constraints or node availability.
 kubectl describe pod <pod-name>
 ```
 
+### Frontend Deployment
+
+The frontend is a static site served by Nginx. To deploy updates:
+
+1. **Build the Docker image**:
+   ```bash
+   cd frontend
+   docker build -t expense-frontend:latest .
+   ```
+
+2. **Push to ECR** (if using AWS):
+   ```bash
+   aws ecr get-login-password | docker login --username AWS --password-stdin <account_id>.dkr.ecr.<region>.amazonaws.com
+   docker tag expense-frontend:latest <account_id>.dkr.ecr.<region>.amazonaws.com/expense-frontend:latest
+   docker push <account_id>.dkr.ecr.<region>.amazonaws.com/expense-frontend:latest
+   ```
+
+3. **Update Kubernetes Deployment**:
+   ```bash
+   kubectl rollout restart deployment expense-frontend -n expense
+   ```
+
 ### Database Connection Errors
 Check the `DB_HOST` environment variable and Security Group rules.
 ```bash

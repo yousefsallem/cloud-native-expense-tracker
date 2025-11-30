@@ -29,6 +29,8 @@ This isn't just another expense tracker—it's a comprehensive reference impleme
 
 The application runs on Amazon EKS with the following components:
 
+- **Frontend**: Single Page Application (SPA) built with Vanilla JavaScript and Vite, served via Nginx
+- **Backend**: Python FastAPI microservice with Redis caching
 - **VPC**: Multi-AZ network with public, private, and database subnets
 - **EKS**: Kubernetes cluster with auto-scaling node groups
 - **RDS MySQL**: Multi-AZ database with automated backups
@@ -49,6 +51,7 @@ Before deploying this infrastructure, ensure you have:
 - **Helm** (v3.x or later) - [Installation Guide](https://helm.sh/docs/intro/install/)
 - **Docker** (v20.x or later) - [Installation Guide](https://docs.docker.com/get-docker/)
 - **Python** (v3.11 or later) - [Installation Guide](https://www.python.org/downloads/)
+- **Node.js** (v18.x or later) - [Installation Guide](https://nodejs.org/)
 - **Git** - [Installation Guide](https://git-scm.com/downloads)
 
 ### AWS Account Requirements
@@ -110,11 +113,11 @@ terraform apply
 aws eks update-kubeconfig --name expense-cluster-dev --region us-east-1
 ```
 
-### 5. Deploy Application
+### 5. Deploy Application (Backend & Frontend)
 
 ```bash
 cd ../../../helm
-helm upgrade --install expense-backend . \
+helm upgrade --install expense-tracker . \
   -f values-dev.yaml \
   --namespace expense \
   --create-namespace
@@ -132,18 +135,23 @@ kubectl get ingress -n expense
 ### Run with Docker Compose
 
 ```bash
-# Start all services
+# Start all services (Frontend + Backend + DB + Redis)
 docker-compose up --build
 
 # Run in detached mode
 docker-compose up --build -d
 
 # View logs
-docker-compose logs -f app
+docker-compose logs -f
 
 # Stop services
 docker-compose down
 ```
+
+The application will be available at:
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:8080/api/v1
+- **API Docs**: http://localhost:8080/docs
 
 ### Test the API
 
@@ -153,7 +161,6 @@ docker-compose down
 
 # Or manually test endpoints
 curl http://localhost:8080/api/v1/health
-curl http://localhost:8080/api/v1/transactions
 ```
 
 ### Run Migrations
@@ -170,15 +177,23 @@ docker-compose exec app alembic revision --autogenerate -m "description"
 
 ```
 .
-├── app/                          # Python FastAPI application
+├── app/                          # Python FastAPI backend
 │   ├── main.py                   # Application entry point
 │   ├── config.py                 # Configuration management
-│   ├── models.py                 # Database models
+│   ├── models/                   # Database models
 │   ├── database.py               # Database connection
 │   ├── cache.py                  # Redis caching layer
-│   ├── schemas.py                # Pydantic schemas
+│   ├── schemas/                  # Pydantic schemas
 │   ├── routers/                  # API endpoints
 │   └── tests/                    # Unit and integration tests
+│
+├── frontend/                     # Vanilla JS Frontend
+│   ├── src/                      # Source code
+│   │   ├── js/                   # JavaScript logic
+│   │   └── css/                  # CSS styles
+│   ├── index.html                # Entry point
+│   ├── Dockerfile                # Frontend container
+│   └── nginx.conf                # Nginx configuration
 │
 ├── alembic/                      # Database migrations
 │   ├── versions/                 # Migration scripts
@@ -218,7 +233,10 @@ docker-compose exec app alembic revision --autogenerate -m "description"
 │   ├── DEPLOYMENT.md             # Deployment guide
 │   ├── OPERATIONS.md             # Operations runbook
 │   ├── ARCHITECTURE.md           # Architecture details
-│   └── API.md                    # API documentation
+│   ├── API.md                    # API documentation
+│   ├── MONITORING.md             # Monitoring guide
+│   ├── SECRETS_SETUP.md          # Secrets management
+│   └── SSM_ACCESS.md             # Bastion access guide
 │
 └── README.md                     # This file
 ```

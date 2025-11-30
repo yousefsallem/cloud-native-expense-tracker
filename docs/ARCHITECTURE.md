@@ -12,10 +12,13 @@ graph TD
     CloudFront -->|HTTPS| WAF[AWS WAF]
     WAF -->|HTTPS| ALB[Application Load Balancer]
     ALB -->|HTTP| Ingress[EKS Ingress]
-    Ingress -->|HTTP| Service[K8s Service]
-    Service -->|HTTP| Pod[FastAPI Pod]
-    Pod -->|SQL| RDS[(RDS MySQL)]
-    Pod -->|Redis Protocol| Redis[(ElastiCache Redis)]
+    Ingress -->|HTTP| FrontendService[Frontend Service]
+    Ingress -->|HTTP| BackendService[Backend Service]
+    FrontendService -->|HTTP| FrontendPod[Frontend Pod (Nginx)]
+    BackendService -->|HTTP| BackendPod[FastAPI Pod]
+    FrontendPod -->|API Calls| Ingress
+    BackendPod -->|SQL| RDS[(RDS MySQL)]
+    BackendPod -->|Redis Protocol| Redis[(ElastiCache Redis)]
 ```
 
 ## Network Architecture
