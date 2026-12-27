@@ -18,7 +18,7 @@ This isn't just another expense tracker—it's a comprehensive reference impleme
 ### Key Features
 
 - **Modular Terraform Infrastructure**: Reusable modules for VPC, EKS, RDS, ElastiCache, and supporting AWS services
-- **High-Performance API**: Python FastAPI backend with Redis caching and sub-100ms response times
+- **High-Performance API**: Python FastAPI backend with Redis caching
 - **Secure CI/CD**: GitHub Actions with OIDC authentication—no long-lived AWS credentials stored
 - **Full Observability**: Prometheus metrics, Grafana dashboards, and CloudWatch Logs integration
 - **Multi-Environment**: Separate dev, staging, and production configurations with environment-specific optimizations
